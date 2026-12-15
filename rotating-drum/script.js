@@ -1,4 +1,9 @@
 // ==================== PENGATURAN ====================
+// IP alat (ESP32) yang tertanam. Isi sekali di sini, contoh: '192.168.1.50'
+// Jika diisi, kolom input IP disembunyikan dan dashboard langsung terhubung.
+// Jika dikosongkan (''), dashboard kembali memakai kolom input IP / mode simulasi.
+var IP_ALAT = '192.168.1.50';   // <-- GANTI dengan IP alat Anda
+
 var FREKUENSI_MAKS = 50;    // samakan dengan FREKUENSI_MAKS di kode ESP32
 var INTERVAL_BACA  = 2000;  // ms
 var TIMEOUT_MS     = 3000;  // ms
@@ -189,12 +194,20 @@ function renderPower(){
   $('hzNow').textContent = Number(S.freq).toFixed(1);
 }
 
+// Halaman HTTPS (misalnya GitHub Pages) tidak boleh memanggil alat yang HTTP
+function terblokirHttps(){
+  return location.protocol === 'https:' && /^http:/i.test(S.ip);
+}
+
 function renderConn(){
   var pill = $('conn'), t = $('connTxt');
   pill.classList.remove('ok','off');
   if (!S.ip){ t.textContent = 'Mode simulasi'; return; }
   if (S.connected === true){ pill.classList.add('ok'); t.textContent = 'Terhubung ke alat'; }
-  else if (S.connected === false){ pill.classList.add('off'); t.textContent = 'Alat tidak terhubung'; }
+  else if (S.connected === false){
+    pill.classList.add('off');
+    t.textContent = terblokirHttps() ? 'Diblokir browser (HTTPS ke HTTP)' : 'Alat tidak terhubung';
+  }
   else t.textContent = 'Menghubungkan...';
 }
 
@@ -204,7 +217,11 @@ function renderAll(){
 
 // ==================== PENYIMPANAN IP ====================
 function simpan(){ try { localStorage.setItem('drumIp', S.ip); } catch(x){} }
-function muat(){ try { S.ip = localStorage.getItem('drumIp') || ''; } catch(x){} }
+function muat(){
+  var tetap = rapikanIp(IP_ALAT);
+  if (tetap){ S.ip = tetap; return; }   // IP tertanam: abaikan IP yang tersimpan di browser
+  try { S.ip = localStorage.getItem('drumIp') || ''; } catch(x){}
+}
 function rapikanIp(teks){
   var s = (teks || '').trim();
   if (!s) return '';
@@ -223,7 +240,11 @@ function baca(){
     terapkan(d, true);
     renderAll(); renderSensor();
   }).catch(function(){
-    if (S.connected !== false) tulisLog('Tidak dapat terhubung ke alat');
+    if (S.connected !== false){
+      tulisLog(terblokirHttps()
+        ? 'Browser memblokir akses ke alat karena halaman ini HTTPS sedangkan alat HTTP'
+        : 'Tidak dapat terhubung ke alat');
+    }
     S.connected = false;
     renderConn();
   }).then(function(){ sedangBaca = false; });
@@ -294,6 +315,7 @@ $('setupForm').addEventListener('submit', function(ev){
 // ==================== MULAI ====================
 muat();
 $('ip').value = S.ip.replace(/^http:\/\//i, '');
+if (rapikanIp(IP_ALAT)) $('setupForm').hidden = true;   // IP sudah tertanam, sembunyikan form
 renderAll();
 baca();
 setInterval(baca, INTERVAL_BACA);
