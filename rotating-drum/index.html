@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kontrol Rotating Drum</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap" id="app">
+
+  <header>
+    <div>
+      <h1>Kontrol Rotating Drum</h1>
+      <p class="sub">Pantau kondisi drum dan kendalikan alat dari sini.</p>
+    </div>
+    <span class="pill" id="conn"><span class="dot"></span><span id="connTxt">Mode simulasi</span></span>
+  </header>
+
+  <form class="panel setup" id="setupForm">
+    <label for="ip">Alamat IP alat</label>
+    <input id="ip" type="text" inputmode="url" placeholder="contoh: 192.168.1.50 (kosongkan untuk simulasi)" autocomplete="off">
+    <button class="ghost" type="submit">Simpan</button>
+  </form>
+
+  <div class="grid">
+    <section class="panel ctl" aria-label="Kontrol alat">
+      <svg class="drum" viewBox="0 0 200 200" role="img" aria-label="Ilustrasi drum berputar">
+        <circle cx="100" cy="100" r="90" fill="none" stroke="var(--line)" stroke-width="10"/>
+        <g class="paddles" stroke="var(--moss)" stroke-width="7" stroke-linecap="round">
+          <line x1="100" y1="22" x2="100" y2="62"/>
+          <line x1="167.5" y1="61" x2="132.9" y2="81"/>
+          <line x1="167.5" y1="139" x2="132.9" y2="119"/>
+          <line x1="100" y1="178" x2="100" y2="138"/>
+          <line x1="32.5" y1="139" x2="67.1" y2="119"/>
+          <line x1="32.5" y1="61" x2="67.1" y2="81"/>
+        </g>
+        <circle cx="100" cy="100" r="9" fill="var(--ink)"/>
+      </svg>
+
+      <p class="state">Status alat: <b id="stateTxt">Mati</b></p>
+      <p class="warnline" id="vfdWarn" hidden>VFD tidak merespons. Periksa kabel RS485 dan pengaturan VFD.</p>
+
+      <div class="mode" role="group" aria-label="Mode kerja">
+        <button type="button" class="seg" id="modeAuto" aria-pressed="false">Otomatis</button>
+        <button type="button" class="seg" id="modeManual" aria-pressed="true">Manual</button>
+      </div>
+      <div class="jadwal">
+        <div>Jadwal: <b id="jadwalTxt">-</b> &middot; <span id="durTxt">20</span> menit</div>
+        <div id="nextTxt">-</div>
+      </div>
+
+      <button class="power" id="power" type="button">Nyalakan alat</button>
+
+      <div class="freq">
+        <label for="hz">Frekuensi VFD (Hz)</label>
+        <div class="freqrow">
+          <input id="hz" type="number" min="0" max="50" step="0.5" value="20" inputmode="decimal">
+          <button class="ghost" id="sendHz" type="button">Kirim</button>
+        </div>
+        <div class="hint">Frekuensi terkirim: <b id="hzNow">0.0</b> Hz</div>
+      </div>
+
+      <div class="timer">
+        <div class="lbl">Lama proses berjalan</div>
+        <div class="big"><span id="min">0</span><small>menit</small></div>
+        <div class="hms" id="hms">00:00:00</div>
+        <div class="hint" id="sisaTxt">Alat tidak berjalan</div>
+      </div>
+    </section>
+
+    <section class="sensors" aria-label="Sensor">
+      <div class="panel card">
+        <h2>Suhu</h2>
+        <div class="val"><span id="v-suhu">--</span><small>°C</small></div>
+        <svg class="spark" id="s-suhu" preserveAspectRatio="none" viewBox="0 0 200 44"></svg>
+        <p class="sensnote" id="n-suhu" hidden>Sensor terputus, periksa kabelnya</p>
+      </div>
+      <div class="panel card">
+        <h2>Kelembapan</h2>
+        <div class="val"><span id="v-hum">--</span><small>%</small></div>
+        <svg class="spark" id="s-hum" preserveAspectRatio="none" viewBox="0 0 200 44"></svg>
+        <p class="sensnote" id="n-hum" hidden>Sensor terputus, periksa kabelnya</p>
+      </div>
+      <div class="panel card">
+        <h2>Gas amonia (NH₃)</h2>
+        <div class="val"><span id="v-nh3">--</span><small>ppm</small></div>
+        <svg class="spark" id="s-nh3" preserveAspectRatio="none" viewBox="0 0 200 44"></svg>
+        <p class="sensnote" id="n-nh3" hidden>Sensor terputus, periksa kabelnya</p>
+      </div>
+    </section>
+  </div>
+
+  <section class="panel log" aria-label="Riwayat">
+    <h2>Riwayat kejadian</h2>
+    <ul id="log"><li class="empty">Belum ada kejadian.</li></ul>
+  </section>
+</div>
+<script src="script.js"></script>
+</body>
+</html>
